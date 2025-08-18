@@ -22,6 +22,9 @@ return new class extends Migration
           $table->string('account_number')->nullable();
         $table->string('account_title')->nullable();
         $table->string('position')->nullable();
+          $table->integer('reward_income')->default(0);
+    $table->integer('current_income')->default(0);
+    $table->integer('total_income')->default(0);
 
 });
 

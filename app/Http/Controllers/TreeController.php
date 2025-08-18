@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 
 class TreeController extends Controller
 {
-    // Returns tree as JSON (for D3.js)
     public function getTree($id)
     {
         $user = User::findOrFail($id);
@@ -32,19 +31,35 @@ class TreeController extends Controller
             ])
         ]);
     }
+private function buildTree($user)
+{
+    if (!$user) return null;
 
-    // Returns HTML page to show the tree visually
-    public function showTree($id)
-    {
-        $user = User::with([
-            'leftChild' => function ($q) {
-                $q->select('id', 'name', 'sponsor_id', 'position');
-            },
-            'rightChild' => function ($q) {
-                $q->select('id', 'name', 'sponsor_id', 'position');
-            }
-        ])->findOrFail($id);
+    $children = User::where('sponsor_id', $user->id)->get();
 
-        return view('user.tree.index', compact('user'));
+    $tree = [
+        'id' => $user->id,
+        'name' => $user->name,
+        'joinDate' => $user->created_at->format('Y-m-d'),
+        'level' => 0, // you can adjust this if needed
+        'referrals' => $children->count(),
+        'position' => $user->position ?? 'root',
+        'children' => [],
+    ];
+
+    foreach ($children as $child) {
+        $tree['children'][] = $this->buildTree($child);
     }
+
+    return $tree;
+}
+
+  public function showTree($id)
+{
+    $user = User::findOrFail($id); // no need to eager load leftChild/rightChild anymore
+    $treeData = $this->buildTree($user); // build full tree
+
+    return view('user.tree.index', compact('treeData'));
+}
+
 }

@@ -13,7 +13,8 @@ class UserPinController extends Controller
 
         $approvedPins = PinRequest::where('user_id', $user->id)
             ->where('status', 'approved')
-            ->get();
+            ->where('checked', 0)
+            ->paginate(5);
 
         return view('user.pins.index', compact('approvedPins'));
     }

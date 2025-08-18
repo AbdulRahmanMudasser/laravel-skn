@@ -65,7 +65,7 @@ public function reject(Request $request)
 {
     $pinRequest = PinRequest::findOrFail($request->request_id);
     $pinRequest->status = 'rejected';
-    $pinRequest->rejection_reason = $request->input('reason'); // Optional
+
     $pinRequest->save();
 
     return redirect()->back()->with('success', 'Pin request rejected.');
